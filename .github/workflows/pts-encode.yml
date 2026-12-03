@@ -1,0 +1,21 @@
+name: PTS Library encoding
+run-name: PTS attempt ${{ inputs.nonce }}
+on:
+  workflow_dispatch:
+    inputs:
+      nonce:
+        description: Opaque attempt correlation ID
+        required: true
+        type: string
+permissions:
+  id-token: write
+jobs:
+  encode:
+    runs-on: [self-hosted, pts-encode]
+    timeout-minutes: 240
+    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    steps:
+      - name: Run the preinstalled PTS encoding worker
+        env:
+          PTS_ATTEMPT_NONCE: ${{ inputs.nonce }}
+        run: exec /usr/local/bin/pts-encoding-worker
